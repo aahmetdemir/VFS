@@ -215,6 +215,6 @@ If you use this repository, code, or the Video Fidelity Score (VFS) method in yo
 
 
 **Code License:** MIT License  
-**Dataset License:** FaceForensics++ dataset license (see link above)
+**Dataset License:** [FaceForensics Terms of Use](https://kaldir.vc.in.tum.de/faceforensics_tos.pdf) of the FaceForensics++ dataset (see the [License section](https://github.com/ondyari/FaceForensics#license) of its repository)
 
 
