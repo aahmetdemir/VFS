@@ -9,13 +9,7 @@ __pycache__/
 env/
 *.ipynb_checkpoints
 
-# MATLAB
-*.asv
-*.mex*
-slprj/
-sccprj/
-
 # Outputs
 OUT_pair/
 outputs/
-
+results/

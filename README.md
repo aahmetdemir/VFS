@@ -13,6 +13,24 @@ For more information, please consult [Our Paper](https://doi.org/10.7717/peerj-c
 ---
 
 
+## 🗂️ Versions
+
+| Version | Implementation | Where |
+|---------|----------------|-------|
+| **2.0** (this branch) | Python only | `main` branch |
+| **1.0** | MATLAB + Python, the implementation used in the paper | [`v1` branch](https://github.com/aahmetdemir/VFS/tree/v1) · release [v1.0.0](https://github.com/aahmetdemir/VFS/releases/tag/v1.0.0) · [Zenodo](https://doi.org/10.5281/zenodo.17378194) |
+
+Version 2.0 computes VFS with the same method, entirely in Python. Differences from version 1.0:
+- **No MATLAB.** BRISQUE is computed with pyiqa's `brisque_matlab`, which uses the BRISQUE model of MATLAB's `brisque` function.
+- **One face per frame.** Only the largest face detected in a frame is kept; version 1.0 saved every detected face as a separate crop.
+- **Pooled standard deviation as in the paper.** VFS uses Eq. (2) of the paper. When both videos give the same number of face crops (usually 20 and 20), the result equals that of version 1.0.
+- **Faster metric computation.** Each metric model is loaded once and used for all face crops; version 1.0 started a new Python process for every image and metric.
+- **Safer file handling.** Face crops can be written to paths with non-ASCII characters (e.g. on Windows), and crops left in the output folder by an earlier run are removed first.
+
+
+---
+
+
 ## 📌 Overview
 
 ![VFS pipeline](assets/Proposed_Diagram.png)
@@ -20,7 +38,7 @@ For more information, please consult [Our Paper](https://doi.org/10.7717/peerj-c
 *Figure 1:* Illustration of the proposed method. The VFS score is calculated by measuring the distributional difference in NR-IQA scores between fake and real videos.
 
 The pipeline follows three major steps:
-1. **Pre-processing** – Extract face crops from both videos using a dlib frontal face detector with padding and resize.  
+1. **Pre-processing** – Sample 20 frames from each video and crop the largest face in each frame, found by a dlib frontal face detector (30-pixel padding, resized to 300×300).  
 2. **Quality Assessment** – Compute NR-IQA metrics: BRISQUE and deep models (LIQE, MANIQA, MUSIQ, DBCNN, TReS).  
 3. **VFS Computation** – Compute standardized effect size (|Cohen’s d|) per metric to quantify perceptual similarity.
 
@@ -54,25 +72,27 @@ To install the Python dependencies:
 pip install -r requirements.txt
 ```
 
+> For GPU support, install the PyTorch build that matches your CUDA version (see [pytorch.org](https://pytorch.org/get-started/locally/)). pyiqa downloads the pretrained weights of the deep metrics on first use.
+
 🛠 Computing Infrastructure
 
-Experiments were tested on:
-- Windows 10 (x64) and Ubuntu 24.04 LTS  
-- MATLAB R2024a, Python 3.8 (Anaconda environment)
-- **Hardware:** Intel i7 CPU or higher, 8 GB RAM minimum, optional NVIDIA GPU (e.g., RTX 1080 Ti)
+Version 2.0 was tested on:
+- Ubuntu 22.04 LTS, Python 3.10, NVIDIA RTX 5090 (full pipeline)
+- Windows 11, Python 3.13 (face extraction)
+- **Hardware:** an NVIDIA GPU is recommended for the deep metrics; the pipeline also runs on CPU, more slowly.
 
 **Software dependencies**
 
-| Environment | Package / Toolbox | Version / Notes |
-|--------------|------------------|-----------------|
-| MATLAB | Image Processing Toolbox | R2024+ |
-| MATLAB | Computer Vision Toolbox | — |
-| Python | `python` | 3.8+ |
-| Python | `dlib` | 19.24.6 |
-| Python | `opencv-python` | 4.10.0+ |
-| Python | `numpy` | 1.26+ |
-| Python | (optional deep IQA libs) | e.g., `pyiqa`, `torch` |
-| Git | (for reproducibility) | latest |
+| Package | Tested version | Notes |
+|---------|----------------|-------|
+| `python` | 3.10 | |
+| `numpy` | 2.2.6 | |
+| `opencv-python` | 5.0.0 | |
+| `dlib` | 20.0.1 | needs CMake and Visual Studio Build Tools on Windows |
+| `pyiqa` | 0.1.16 | all NR-IQA metrics |
+| `torch` / `torchvision` | 2.13.0 / 0.28.0 | CUDA 13.0 build |
+| `scipy` | 1.15.3 | reads the MATLAB model files of `brisque_matlab` |
+| `setuptools` | 78.1.0 | must be below 81 for LIQE |
 
 
 ---
@@ -80,37 +100,54 @@ Experiments were tested on:
 
 ## 🚀 Quick Start
 
-All codes in this repository are executed from a single MATLAB entry point (main.m).
-The MATLAB script automatically calls the Python scripts for deep NR-IQA metrics, so users do not need to run Python separately.
+All code runs from a single Python entry point (`main.py`); MATLAB is not needed.
 
-Once the paths to the Python environment (`pythonPath`) and metric folder (`pyScriptsDir`) are correctly set, running `main.m` will automatically execute both MATLAB- and Python-based components, generate the corresponding metric scores, and produce the final VFS output files.
+1. **Clone** this repo and install the requirements.  
+2. **Place one real** and **one fake** video (or use the example pair in `example_videos/`).  
+3. **Run** `main.py`.
 
-1. **Clone** this repo and prepare your environment (MATLAB + Python).  
-2. **Place one real** and **one fake** video.  
-3. **Run** the main.m .
-
-### Example Usage (MATLAB)
-
-```matlab
-addpath('path/to/codes/folder');
-
-realVideo = 'example_videos/real/video125.mp4';
-fakeVideo = 'example_videos/fake/video125_038.mp4';
-outDir    = 'results/';
-
-pythonPath   = 'path/to/anaconda/envs/matlab_env/python';
-pyScriptsDir = 'path/to/vfs/python/metrics';
-
-metrics       = {'BRISQUE','LIQE','MANIQA','MUSIQ','DBCNN','TRES'};
-functionTypes = {'matlab','python','python','python','python','python'};
-
-pair_run(realVideo, fakeVideo, outDir, pythonPath, pyScriptsDir, metrics, functionTypes);
+```bash
+python main.py                                            # example pair
+python main.py --real path/to/real.mp4 --fake path/to/fake.mp4 --out results/
+python main.py --metrics BRISQUE MANIQA                   # selected metrics only
 ```
-> The output folder will contain `real_iqm.csv`, `fake_iqm.csv`, and `vfs_summary.csv`.
+
+### Example Usage (Python)
+
+```python
+import sys
+sys.path.insert(0, 'python')
+from pair_run import pair_run
+
+real_video = 'example_videos/real/125.mp4'
+fake_video = 'example_videos/fake/125_038.mp4'
+out_dir    = 'results/'
+metrics    = ['BRISQUE', 'LIQE', 'MANIQA', 'MUSIQ', 'DBCNN', 'TRES']
+
+pair_run(real_video, fake_video, out_dir, metrics)
+```
+> The output folder will contain `real_crops/`, `fake_crops/`, `real_iqm.csv`, `fake_iqm.csv`, and `vfs_summary.csv`.
+
+> A single metric can also be computed for one image, e.g. `python python/metrics/maniqa_score.py image.png`.
 
 > The provided demo pair (real and fake videos) is a subset of FaceForensics++ dataset.
 
 ⚠️ Note: The example data in `example_videos/` originates from FaceForensics++ and is subject to its dataset license.
+
+### Repository Structure
+
+```
+main.py                              entry point (runs the example pair by default)
+requirements.txt                     Python dependencies
+python/
+├── pair_run.py                      pipeline for one real/fake pair
+├── pair_extract_faces.py            frame sampling and face crops (dlib)
+├── compute_metrics_for_folder.py    per-frame NR-IQA scores -> CSV
+├── compute_vfs_between_csvs.py      VFS (Cohen's d) per metric -> CSV
+└── metrics/                         one <metric>_score.py file per NR-IQA metric
+assets/                              figures used in this README
+example_videos/                      example real/fake pair (FaceForensics++)
+```
 
 
 

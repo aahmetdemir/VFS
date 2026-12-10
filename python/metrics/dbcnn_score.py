@@ -1,14 +1,11 @@
-import sys
-sys.path.append('/home/msi/anaconda3/envs/matlab_env/lib/python3.9/site-packages')
+"""DBCNN (Zhang et al., 2020) through pyiqa; higher is better.
 
-import pyiqa
-import torch
-import sys
+Single image:  python dbcnn_score.py <image_path>   ->   score: <value>
+"""
 
-device = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
-iqa_metric = pyiqa.create_metric('dbcnn', device=device)
+PYIQA_NAME = 'dbcnn'
 
-img_path = sys.argv[1]
-
-score_nr = iqa_metric(img_path)
-print('score:', score_nr.item())
+if __name__ == '__main__':
+    import sys
+    from iqa_common import run_single_image
+    run_single_image(PYIQA_NAME, sys.argv[1:])

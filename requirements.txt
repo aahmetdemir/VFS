@@ -1,26 +1,22 @@
 # ==============================================
-# VFS Pair Pipeline - Python Dependencies
+# VFS Pair Pipeline (version 2.0) - Python Dependencies
 # ==============================================
-# This file lists all Python packages required to run:
-# - pair_extract_faces.py
-# - liqe_score.py, maniqa_score.py, musiq_score.py, dbcnn_score.py
-# You can install them via:
+# Packages required to run main.py and the scripts in python/.
+# Install them via:
 #     pip install -r requirements.txt
-# Tested on Python 3.8–3.10 (Anaconda environment)
+# Tested with Python 3.10 on Ubuntu 22.04 (tested versions in brackets).
 
 # Core dependencies
-numpy>=1.26.3
-opencv-python>=4.10.0.84
-dlib==19.24.6
+numpy>=1.26.3             # [2.2.6]
+opencv-python>=4.10.0.84  # [5.0.0]
+dlib>=19.24.6             # [20.0.1]
 
-# Deep IQA framework (for LIQE, MANIQA, MUSIQ, DBCNN)
-pyiqa>=0.1.13
-torch>=2.5.1
-torchvision>=0.20.1
-
-# Optional utilities
-scipy>=1.13.1       # for potential metric backends
-tqdm>=4.67.1        # progress display if used interactively
+# NR-IQA metrics (BRISQUE, NIQE, PIQE, LIQE, MANIQA, MUSIQ, DBCNN, TReS)
+pyiqa>=0.1.16             # [0.1.16]
+torch>=2.5.1              # [2.13.0]
+torchvision>=0.20.1       # [0.28.0]
+scipy>=1.13.1             # [1.15.3] reads the MATLAB model files of brisque_matlab / niqe_matlab
+setuptools<81             # [78.1.0] the CLIP package used by LIQE imports pkg_resources
 
 # OS-specific note:
 #   On Windows: dlib requires CMake and Visual Studio Build Tools.

@@ -1,14 +1,11 @@
-import sys
-sys.path.append('/home/msi/anaconda3/envs/matlab_env/lib/python3.9/site-packages')
+"""TReS (Golestaneh, Dadsetan & Kitani, 2022) through pyiqa; higher is better.
 
-import pyiqa
-import torch
-import sys
+Single image:  python tres_score.py <image_path>   ->   score: <value>
+"""
 
-device = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
-iqa_metric = pyiqa.create_metric('tres', device=device)
+PYIQA_NAME = 'tres'
 
-img_path = sys.argv[1]
-
-score_nr = iqa_metric(img_path)
-print('score:', score_nr.item())
+if __name__ == '__main__':
+    import sys
+    from iqa_common import run_single_image
+    run_single_image(PYIQA_NAME, sys.argv[1:])
