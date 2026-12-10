@@ -10,6 +10,8 @@ The method extracts facial crops, computes **NR-IQA** metrics (BRISQUE + deep IQ
 
 For more information, please consult [Our Paper](https://doi.org/10.7717/peerj-cs.3893) and the [project page](https://ahmetemirdirik.github.io/vfs/).
 
+> **Version 1.0.** This branch holds version 1.0 of the pipeline (MATLAB + Python), the implementation used in the paper. Its code is the same as release [v1.0.0](https://github.com/aahmetdemir/VFS/releases/tag/v1.0.0), which is archived on [Zenodo](https://doi.org/10.5281/zenodo.17378194). Version 2.0, a Python-only implementation, is on the [`main`](https://github.com/aahmetdemir/VFS/tree/main) branch.
+
 ---
 
 
